@@ -54,6 +54,10 @@ export class CreateBaseUserDto {
   @IsString()
   city:string
 
+  // Not sent by the client: each create endpoint (student / professor /
+  // staff) sets the role itself. Accepted when present so older clients
+  // that still post it keep working.
+  @IsOptional()
   @IsEnum(UserRoleEnum)
-  role: UserRoleEnum;
+  role?: UserRoleEnum;
 }

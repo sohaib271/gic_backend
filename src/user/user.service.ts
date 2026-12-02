@@ -289,7 +289,7 @@ const failed: {
       .lean()
       .populate({
         path: 'department',
-        select: '_id category code' // Selects only these three fields
+        select: '_id name code category' // name is needed for the UI fallback when code is missing
       });
 
     if (shouldPaginate) {

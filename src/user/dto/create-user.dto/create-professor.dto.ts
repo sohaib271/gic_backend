@@ -36,4 +36,9 @@ export class CreateProfessorDto extends CreateBaseUserDto {
   @IsOptional()
   @IsBoolean()
   is_permanent?: boolean;
+
+  // Whitelist was stripping this, so the date of joining never reached the DB.
+  @IsOptional()
+  @IsString()
+  doj?: string;
 }

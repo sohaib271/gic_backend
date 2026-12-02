@@ -1,5 +1,5 @@
 // src/departments/dto/department.dto.ts
-import { IsMongoId, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateDepartmentDto {
   @IsNotEmpty()
@@ -7,6 +7,10 @@ export class CreateDepartmentDto {
   name!: string;
 
   @IsOptional()
-  @IsMongoId()
-  code?: string; 
+  @IsString()
+  code?: string;
+
+  @IsOptional()
+  @IsIn(['intermediate', 'bs_adp'])
+  category?: 'intermediate' | 'bs_adp' | null;
 }
