@@ -137,7 +137,7 @@ addTeacherSchedule(
   }
 
   @UseGuards(RolesGuard)
-  @Roles("admin","hod")
+  @Roles("admin","hod","proff")
   @Get('get-class-students/:classId')
   getClassStudents(@Param('classId') classId:string){
     return this.classservice.getClassStudentList(classId);
