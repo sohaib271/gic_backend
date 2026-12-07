@@ -37,11 +37,16 @@ export class StudentReportController {
   getStudentReport(
     @Query('studentId') studentId: string,
     @Query('date') date: string | undefined,
+    @Query('subject') subject: string | undefined,
     @Req() req: any,
   ) {
     const effectiveId =
       req.user.role === 'student' ? req.user.sub : studentId;
-    return this.studentReportService.getReportsByStudent(effectiveId, date);
+    return this.studentReportService.getReportsByStudent(
+      effectiveId,
+      date,
+      subject,
+    );
   }
 
   @Get('student/:studentId')

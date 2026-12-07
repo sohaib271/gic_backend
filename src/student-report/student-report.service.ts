@@ -128,7 +128,11 @@ export class StudentReportService {
     return saved;
   }
 
-  async getReportsByStudent(studentId: string, date?: string) {
+  async getReportsByStudent(
+    studentId: string,
+    date?: string,
+    subject?: string,
+  ) {
     if (!Types.ObjectId.isValid(studentId)) {
       throw new BadRequestException('Invalid student ID');
     }
@@ -136,6 +140,13 @@ export class StudentReportService {
     const filter: Record<string, any> = {
       studentId: new Types.ObjectId(studentId),
     };
+
+    // Two teachers on the same class file reports for different subjects —
+    // callers pass their subject so only their own reports come back.
+    const subjectFilter = subject?.trim();
+    if (subjectFilter) {
+      filter.subject = new RegExp(`^${subjectFilter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+    }
 
     if (date) {
       const dayStart = new Date(date);
