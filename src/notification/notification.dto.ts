@@ -27,6 +27,7 @@ export const NOTIFICATION_TYPES = [
   'midterm',
   'leave',
   'general',
+  'progress',
 ] as const;
 
 // ============================================================

@@ -1,0 +1,32 @@
+import {
+  IsIn,
+  IsMongoId,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import { ReportBehaviour } from '../schema/student-report.schema';
+
+export class CreateStudentReportDto {
+  @IsMongoId({ message: 'Invalid student ID' })
+  studentId!: string;
+
+  @IsOptional()
+  @IsMongoId({ message: 'Invalid class ID' })
+  classId?: string;
+
+  @IsOptional()
+  @IsMongoId({ message: 'Invalid teacher ID' })
+  teacherId?: string;
+
+  @IsNotEmpty({ message: 'Behaviour is required' })
+  @IsString()
+  @IsIn(Object.values(ReportBehaviour), {
+    message: 'Behaviour must be excellent, good or bad',
+  })
+  behaviour!: ReportBehaviour;
+
+  @IsOptional()
+  @IsString()
+  remark?: string;
+}
