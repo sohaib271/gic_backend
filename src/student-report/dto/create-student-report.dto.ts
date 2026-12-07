@@ -6,7 +6,11 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { ReportBehaviour } from '../schema/student-report.schema';
+import {
+  HomeworkCompletion,
+  ParticipationLevel,
+  ReportBehaviour,
+} from '../schema/student-report.schema';
 
 export class CreateStudentReportDto {
   @IsMongoId({ message: 'Invalid student ID' })
@@ -26,6 +30,20 @@ export class CreateStudentReportDto {
     message: 'Behaviour must be excellent, good or bad',
   })
   behaviour!: ReportBehaviour;
+
+  @IsOptional()
+  @IsIn(Object.values(ParticipationLevel), {
+    message:
+      'Participation must be very_active, normal, less_active or not_participating',
+  })
+  participation?: ParticipationLevel;
+
+  @IsOptional()
+  @IsIn(Object.values(HomeworkCompletion), {
+    message:
+      'Homework must be always_complete, sometimes_complete or never_complete',
+  })
+  homework?: HomeworkCompletion;
 
   @IsOptional()
   @IsString()

@@ -11,6 +11,19 @@ export enum ReportBehaviour {
   BAD = 'bad',
 }
 
+export enum ParticipationLevel {
+  VERY_ACTIVE = 'very_active',
+  NORMAL = 'normal',
+  LESS_ACTIVE = 'less_active',
+  NOT_PARTICIPATING = 'not_participating',
+}
+
+export enum HomeworkCompletion {
+  ALWAYS_COMPLETE = 'always_complete',
+  SOMETIMES_COMPLETE = 'sometimes_complete',
+  NEVER_COMPLETE = 'never_complete',
+}
+
 @Schema({ timestamps: true })
 export class StudentReport {
   @Prop({ type: Types.ObjectId, ref: User.name, required: true })
@@ -33,6 +46,12 @@ export class StudentReport {
 
   @Prop({ required: true, enum: Object.values(ReportBehaviour) })
   behaviour!: ReportBehaviour;
+
+  @Prop({ enum: Object.values(ParticipationLevel) })
+  participation?: ParticipationLevel;
+
+  @Prop({ enum: Object.values(HomeworkCompletion) })
+  homework?: HomeworkCompletion;
 
   @Prop({ default: '' })
   remark!: string;

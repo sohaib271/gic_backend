@@ -34,10 +34,14 @@ export class StudentReportController {
   @Get('get-student-report')
   @UseGuards(RolesGuard)
   @Roles('admin', 'hod', 'proff', 'student')
-  getStudentReport(@Query('studentId') studentId: string, @Req() req: any) {
+  getStudentReport(
+    @Query('studentId') studentId: string,
+    @Query('date') date: string | undefined,
+    @Req() req: any,
+  ) {
     const effectiveId =
       req.user.role === 'student' ? req.user.sub : studentId;
-    return this.studentReportService.getReportsByStudent(effectiveId);
+    return this.studentReportService.getReportsByStudent(effectiveId, date);
   }
 
   @Get('student/:studentId')

@@ -79,6 +79,8 @@ export class StudentReportService {
       teacherId: new Types.ObjectId(teacherId),
       teacherName,
       behaviour: dto.behaviour,
+      participation: dto.participation,
+      homework: dto.homework,
       remark: dto.remark?.trim() ?? '',
       date: dto.date ? new Date(dto.date) : undefined,
     });
@@ -122,14 +124,36 @@ export class StudentReportService {
     return saved;
   }
 
-  async getReportsByStudent(studentId: string) {
+  async getReportsByStudent(studentId: string, date?: string) {
     if (!Types.ObjectId.isValid(studentId)) {
       throw new BadRequestException('Invalid student ID');
     }
-    return this.reportModel
-      .find({ studentId: new Types.ObjectId(studentId) })
-      .sort({ createdAt: -1 })
-      .lean();
+
+    const filter: Record<string, any> = {
+      studentId: new Types.ObjectId(studentId),
+    };
+
+    if (date) {
+      const dayStart = new Date(date);
+      if (Number.isNaN(dayStart.getTime())) {
+        throw new BadRequestException('Invalid date');
+      }
+      dayStart.setHours(0, 0, 0, 0);
+      const dayEnd = new Date(dayStart);
+      dayEnd.setDate(dayEnd.getDate() + 1);
+
+      // Reports carry an optional teacher-picked `date`; fall back to
+      // `createdAt` for older reports that don't have one.
+      filter.$or = [
+        { date: { $gte: dayStart, $lt: dayEnd } },
+        {
+          date: { $exists: false },
+          createdAt: { $gte: dayStart, $lt: dayEnd },
+        },
+      ];
+    }
+
+    return this.reportModel.find(filter).sort({ createdAt: -1 }).lean();
   }
 
   async getReportsByClass(classId: string) {

@@ -7,6 +7,10 @@ import { AssignedTeacherDto, ScheduleDto } from './dto/assignes.dto';
 import { User, UserDocument } from 'src/user/schema/user.schema';
 import { UpdateClassDto } from './dto/updateClass.dto';
 import { StruckOff, StruckOffDocument } from './schema/struckoff.schema';
+import {
+  LeaveRequest,
+  LeaveRequestDocument,
+} from 'src/leave/schema/leave-request.schema';
 import { NotificationService } from 'src/notification/notification.service';
 import { SubjectService } from 'src/subject/subject.service';
 
@@ -39,7 +43,7 @@ const CLASS_STUDENT_FIELDS =
 @Injectable()
 export class ClassService {
   private logger = new Logger('ClassService');
-  constructor(@InjectModel(Class.name)private classModel:Model<ClassDocument>, @InjectModel(User.name)private userModel:Model<UserDocument>, @InjectModel(StruckOff.name)private struckOffModel:Model<StruckOffDocument>, private notificationService: NotificationService, private subjectService: SubjectService){}
+  constructor(@InjectModel(Class.name)private classModel:Model<ClassDocument>, @InjectModel(User.name)private userModel:Model<UserDocument>, @InjectModel(StruckOff.name)private struckOffModel:Model<StruckOffDocument>, @InjectModel(LeaveRequest.name)private leaveModel:Model<LeaveRequestDocument>, private notificationService: NotificationService, private subjectService: SubjectService){}
 
   /**
    * Turns the wire shape of a schedule entry into a stored one: resolves
@@ -543,8 +547,47 @@ async getClassStudentList(classId:string){
     throw new BadRequestException("Class has no students.")
   }
 
+  // `is_leave_expired` is derived, not stored: a student whose latest approved
+  // leave ended before today is expired. Computed here so the flag is always
+  // current without a scheduled job.
+  const students = (classStudents ?? []) as any[];
+  const approvedIds = students
+    .filter((s) => s.is_leave_approved === true && s._id)
+    .map((s) => s._id);
+
+  if (approvedIds.length > 0) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const latestLeaves = await this.leaveModel.aggregate([
+      {
+        $match: {
+          studentId: { $in: approvedIds },
+          status: 'approved',
+        },
+      },
+      { $sort: { toDate: -1 } },
+      {
+        $group: {
+          _id: '$studentId',
+          lastToDate: { $first: '$toDate' },
+        },
+      },
+    ]);
+
+    const expiredIds = new Set(
+      latestLeaves
+        .filter((l) => new Date(l.lastToDate) < today)
+        .map((l) => l._id.toString()),
+    );
+
+    for (const s of students) {
+      s.is_leave_expired = expiredIds.has(s._id.toString());
+    }
+  }
+
   return {
-    classStudents
+    classStudents: students
   }
 }
 
