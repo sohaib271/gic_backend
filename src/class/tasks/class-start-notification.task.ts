@@ -79,6 +79,11 @@ export class ClassStartNotificationTask {
         classNames: string[];
       }> = [];
 
+      // A teacher can appear in `assignes` more than once (duplicate rows or
+      // overlapping subjects) — without this guard the same class-start
+      // notification is queued once per assignee entry.
+      const processedSlots = new Set<string>();
+
       for (const cls of classes) {
         const className = cls.className;
         const classId = cls._id.toString();
@@ -111,6 +116,14 @@ export class ClassStartNotificationTask {
               schedule.day === currentDay &&
               schedule.startTime === currentTime
             ) {
+              const slotKey = `${classId}|${teacherId ?? 'unknown'}|${currentDay}|${currentTime}`;
+              if (processedSlots.has(slotKey)) {
+                this.logger.warn(
+                  `⏭️ Skipping duplicate class start slot: ${slotKey}`,
+                );
+                break;
+              }
+              processedSlots.add(slotKey);
               this.logger.log(
                 `⏰ Class start matched: class=${className} day=${currentDay} time=${currentTime} teacherId=${teacherId} teacherName=${teacherName}`,
               );
