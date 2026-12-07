@@ -3,6 +3,7 @@ import {
   IsIn,
   IsMongoId,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
 } from 'class-validator';
@@ -44,6 +45,14 @@ export class CreateStudentReportDto {
       'Homework must be always_complete, sometimes_complete or never_complete',
   })
   homework?: HomeworkCompletion;
+
+  @IsOptional()
+  @IsString()
+  subject?: string;
+
+  @IsOptional()
+  @IsNumber()
+  lectureNumber?: number;
 
   @IsOptional()
   @IsString()

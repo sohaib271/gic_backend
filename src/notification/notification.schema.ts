@@ -51,7 +51,7 @@ export class Notification {
 
   /**
    * type - Notification ka type
-   * Values: announcement | attendance | qr | class | midterm | leave | general
+   * Values: announcement | attendance | qr | class | midterm | leave | general | activity | progress
    */
   @Prop({
     required: true,
@@ -64,6 +64,7 @@ export class Notification {
       'leave',
       'general',
       'activity',
+      'progress',
     ],
   })
   type: string;

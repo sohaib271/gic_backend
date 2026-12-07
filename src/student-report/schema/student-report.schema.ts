@@ -53,6 +53,18 @@ export class StudentReport {
   @Prop({ enum: Object.values(HomeworkCompletion) })
   homework?: HomeworkCompletion;
 
+  /** Subject of the lecture/period this report is about (e.g. "OOP"). */
+  @Prop({ default: '' })
+  subject!: string;
+
+  /** Period/lecture number within the class schedule, when known. */
+  @Prop({ type: Number })
+  lectureNumber?: number;
+
+  /** Teacher photo snapshot so students can see who filed the report. */
+  @Prop({ default: '' })
+  teacherImage!: string;
+
   @Prop({ default: '' })
   remark!: string;
 

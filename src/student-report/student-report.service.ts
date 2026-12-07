@@ -40,7 +40,7 @@ export class StudentReportService {
         .lean(),
       this.userModel
         .findById(teacherId)
-        .select('name lastName role')
+        .select('name lastName role image')
         .lean(),
     ]);
 
@@ -70,6 +70,7 @@ export class StudentReportService {
       `${(student as any).name ?? ''} ${(student as any).lastName ?? ''}`.trim();
     const teacherName =
       `${(teacher as any).name ?? ''} ${(teacher as any).lastName ?? ''}`.trim();
+    const teacherImage = (teacher as any).image?.toString() ?? '';
 
     const report = new this.reportModel({
       studentId: new Types.ObjectId(dto.studentId),
@@ -81,6 +82,9 @@ export class StudentReportService {
       behaviour: dto.behaviour,
       participation: dto.participation,
       homework: dto.homework,
+      subject: dto.subject?.trim() ?? '',
+      lectureNumber: dto.lectureNumber,
+      teacherImage,
       remark: dto.remark?.trim() ?? '',
       date: dto.date ? new Date(dto.date) : undefined,
     });
