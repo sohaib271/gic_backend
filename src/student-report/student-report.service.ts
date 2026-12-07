@@ -80,6 +80,7 @@ export class StudentReportService {
       teacherName,
       behaviour: dto.behaviour,
       remark: dto.remark?.trim() ?? '',
+      date: dto.date ? new Date(dto.date) : undefined,
     });
 
     const saved = await report.save();

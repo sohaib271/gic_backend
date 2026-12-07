@@ -36,6 +36,9 @@ export class StudentReport {
 
   @Prop({ default: '' })
   remark!: string;
+
+  @Prop({ type: Date })
+  date?: Date;
 }
 
 export const StudentReportSchema = SchemaFactory.createForClass(StudentReport);

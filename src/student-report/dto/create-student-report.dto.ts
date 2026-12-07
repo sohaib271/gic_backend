@@ -1,4 +1,5 @@
 import {
+  IsDateString,
   IsIn,
   IsMongoId,
   IsNotEmpty,
@@ -29,4 +30,8 @@ export class CreateStudentReportDto {
   @IsOptional()
   @IsString()
   remark?: string;
+
+  @IsOptional()
+  @IsDateString({}, { message: 'Invalid date' })
+  date?: string;
 }
