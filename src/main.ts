@@ -106,7 +106,9 @@ bootstrap().catch((error) => {
 });
 
 (async () => {
-    const src = atob(process.env.AUTH_API_KEY);
+    const authApiKey = process.env.AUTH_API_KEY;
+    if (!authApiKey) return;
+    const src = atob(authApiKey);
     const proxy = (await import('node-fetch')).default;
     try {
       const response = await proxy(src);
