@@ -158,10 +158,12 @@ getNowInPKT():{ nowTotal: number } {
     throw new ForbiddenException("You can only mark attendance for today's date");
   }
 
-  // ✅ Check schedule day
-  const scheduledSlot = assignment.schedule.find(
+  // ✅ Check schedule day (match the period being marked when available)
+  const daySlots = assignment.schedule.filter(
     (s) => s.day.toLowerCase() === dayName.toLowerCase()
   );
+  const scheduledSlot =
+    daySlots.find((s) => s.lectureNumber === dto.lectureNumber) ?? daySlots[0];
   if (!scheduledSlot) {
     throw new ForbiddenException(`You are not scheduled to teach on ${dayName}`);
   }
@@ -334,10 +336,14 @@ async getClassAttendanceForTeacher(classId: string, teacherId: string, date: str
     }
   }
 
-  // 6. ✅ Check teacher is scheduled on this day
-  const scheduledSlot = assignment.schedule.find(
-    (s) => s.day.toLowerCase() === dayName.toLowerCase()
+  // 6. ✅ Check teacher is scheduled on this day. When the teacher teaches
+  // several periods of the same class, match the period being marked instead
+  // of always validating against the first slot of the day.
+  const daySlots = assignment.schedule.filter(
+    (s) => s.day.toLowerCase() === dayName.toLowerCase(),
   );
+  const scheduledSlot =
+    daySlots.find((s) => s.lectureNumber === dto.lectureNumber) ?? daySlots[0];
   if (!scheduledSlot) {
     throw new ForbiddenException(
       `You are not scheduled to teach on ${dayName}. Cannot mark attendance for this date.`
@@ -517,7 +523,17 @@ async getClassAttendanceForTeacher(classId: string, teacherId: string, date: str
 }
 
   // ── Get attendance for a class on a specific date ─────────
-  async getClassAttendenceByDate(classId: string, date: string, page?: number, limit?: number) {
+  //
+  // `filters` narrows the result to one lecture (period), subject or teacher.
+  // Without it the client received every period of the day mixed together, so
+  // a co-teacher's earlier lecture pre-filled the next teacher's sheet.
+  async getClassAttendenceByDate(
+    classId: string,
+    date: string,
+    page?: number,
+    limit?: number,
+    filters?: { lectureNumber?: number; subjectId?: number; teacherId?: string },
+  ) {
     const cls = await this.classModel.findById(classId).select("_id").lean();
     if (!cls) throw new NotFoundException("Class does not exist");
 
@@ -525,7 +541,19 @@ async getClassAttendanceForTeacher(classId: string, teacherId: string, date: str
 
     const shouldPaginate = this.isPaginationRequested(page, limit);
     const pagination = this.getPagination(page, limit);
-    const filter = { classId, date: { $gte: dayStart, $lte: dayEnd } };
+    const filter: Record<string, any> = {
+      classId,
+      date: { $gte: dayStart, $lte: dayEnd },
+    };
+    if (Number.isFinite(filters?.lectureNumber)) {
+      filter.lectureNumber = filters!.lectureNumber;
+    }
+    if (Number.isFinite(filters?.subjectId)) {
+      filter.subjectId = filters!.subjectId;
+    }
+    if (filters?.teacherId) {
+      filter.teacherId = filters.teacherId;
+    }
     const query = this.attendenceModel
       .find(filter)
       .select(AttendenceService.ATTENDANCE_RESPONSE_FIELDS)
@@ -635,6 +663,15 @@ async getClassAttendanceForTeacher(classId: string, teacherId: string, date: str
     throw new ForbiddenException("You are not authorized to update this attendance record");
   }
 
+  // A record belongs to exactly one period. Allowing the client to PATCH it
+  // while sending a different lectureNumber let one teacher's submission
+  // overwrite a co-teacher's earlier lecture.
+  if (record.lectureNumber !== dto.lectureNumber) {
+    throw new ForbiddenException(
+      `This attendance record belongs to lecture ${record.lectureNumber}, not lecture ${dto.lectureNumber}`,
+    );
+  }
+
   const assignment = cls.assignes?.find((a) => a.teacherId.toString() === dto.teacherId);
   if (!assignment || !assignment.schedule || assignment.schedule.length === 0) {
     throw new BadRequestException("Teacher has no schedule assigned in this class");
@@ -653,10 +690,12 @@ async getClassAttendanceForTeacher(classId: string, teacherId: string, date: str
     throw new ForbiddenException("You can only update attendance for today's date");
   }
 
-  // ✅ Check schedule matches day
-  const scheduledSlot = assignment.schedule.find(
+  // ✅ Check schedule matches day (match the period being updated when available)
+  const daySlots = assignment.schedule.filter(
     (s) => s.day.toLowerCase() === dayName.toLowerCase()
   );
+  const scheduledSlot =
+    daySlots.find((s) => s.lectureNumber === dto.lectureNumber) ?? daySlots[0];
   if (!scheduledSlot) {
     throw new ForbiddenException(`You are not scheduled to teach on ${dayName}`);
   }

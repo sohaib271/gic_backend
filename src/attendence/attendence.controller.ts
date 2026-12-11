@@ -57,11 +57,30 @@ export class AttendenceController {
   getClassAttendence(
     @Param('classId') classId: string,
     @Query('date') date: string,
+    @Query('lectureNumber') lectureNumber?: string,
+    @Query('subjectId') subjectId?: string,
+    @Query('teacherId') teacherId?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     if (!date) return { message: 'Please provide a date query param' };
-    return this.attendenceService.getClassAttendenceByDate(classId, date, Number(page), Number(limit));
+    return this.attendenceService.getClassAttendenceByDate(
+      classId,
+      date,
+      Number(page),
+      Number(limit),
+      {
+        lectureNumber:
+          lectureNumber !== undefined && lectureNumber !== ''
+            ? Number(lectureNumber)
+            : undefined,
+        subjectId:
+          subjectId !== undefined && subjectId !== ''
+            ? Number(subjectId)
+            : undefined,
+        teacherId: teacherId?.trim() || undefined,
+      },
+    );
   }
 
   @Get('student/:classId/:studentId')
